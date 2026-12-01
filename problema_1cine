@@ -1,0 +1,275 @@
+# arlinson arbelaez
+# Problema 1 fase 5 PO
+# sistematizar la venta de 
+# entradas y la gestión de sus asientos en una única sala - CINE FULL
+
+
+
+# Constantes del programa
+FILAS = 5
+ASIENTOS_POR_FILA = 10
+
+
+def inicializar_sala():
+    """
+    Crea una matriz de 5 filas y 10 asientos.
+
+    Estados:
+    0 = Disponible
+    1 = Vendido
+    2 = Reservado para devolución
+
+    Retorna:
+        list: Matriz que representa la sala del cine.
+    """
+    sala = [
+        [0 for _ in range(ASIENTOS_POR_FILA)]
+            for _ in range(FILAS)
+            ]
+    return sala
+
+
+def obtener_precio(fila):
+    """
+    Determina el precio de una entrada según la fila.
+
+    Parametros:
+        fila (int): Número de fila del asiento.
+
+    Retorna:
+        int: Precio de la entrada o 0 si la fila no es válida.
+    """
+    if fila in (1, 2):
+        return 8000
+    elif fila in (3, 4):
+        return 6000
+    elif fila == 5:
+        return 4000
+    return 0
+
+
+def mostrar_sala(sala):
+    """
+    Muestra el estado de todos los asientos de la sala.
+
+    Parametros:
+        sala (list): Matriz con el estado de los asientos.
+    """
+    print("\n========== ESTADO DE LA SALA ==========")
+    print("      ", end="")
+
+    for asiento in range(1, ASIENTOS_POR_FILA + 1):
+        print(f"{asiento:3}", end="")
+
+    print()
+
+    for f in range(FILAS):
+        print(f"Fila {f + 1} ", end="")
+
+        for estado in sala[f]:
+            if estado == 0:
+                simbolo = " D"
+            elif estado == 1:
+                simbolo = " V"
+            else:
+                simbolo = " R"
+
+            print(f"{simbolo:>3}", end="")
+
+        print()
+
+    print("\nD = Disponible | V = Vendido | R = Reservado")
+
+
+def validar_asiento(sala, fila, asiento):
+    """
+    Comprueba que la fila y el asiento estén dentro del rango válido.
+
+    Parametros:
+        sala (list): Matriz de asientos.
+        fila (int): Número de fila entre 1 y 5.
+        asiento (int): Número de asiento entre 1 y 10.
+
+    Retorna:
+        int: 1 si los datos son válidos, 0 en caso contrario.
+    """
+    if not isinstance(fila, int) or not isinstance(asiento, int):
+        return 0
+
+    if 1 <= fila <= FILAS and 1 <= asiento <= ASIENTOS_POR_FILA:
+        return 1
+
+    return 0
+
+
+def vender_asiento(sala, fila, asiento):
+    """
+    Realiza la venta de un asiento disponible.
+
+    Parametros:
+        sala (list): Matriz de asientos.
+        fila (int): Fila seleccionada.
+        asiento (int): Asiento seleccionado.
+
+    Retorna:
+        int: Precio de venta si es exitosa, 0 si no se puede vender.
+    """
+    if validar_asiento(sala, fila, asiento) == 0:
+        return 0
+
+    indice_fila = fila - 1
+    indice_asiento = asiento - 1
+
+    if sala[indice_fila][indice_asiento] == 0:
+        sala[indice_fila][indice_asiento] = 1
+        return obtener_precio(fila)
+
+    return 0
+
+
+def devolver_asiento(sala, fila, asiento):
+    """
+    Procesa la devolución de un asiento vendido.
+
+    Si está vendido, lo marca como reservado y calcula
+    una penalidad del 20 %.
+
+    Si está reservado, lo libera y retorna -1.
+
+    Parametros:
+        sala (list): Matriz de asientos.
+        fila (int): Fila seleccionada.
+        asiento (int): Asiento seleccionado.
+
+    Retorna:
+        float: Penalidad, -1 si completa la devolución o 0 si falla.
+    """
+    if validar_asiento(sala, fila, asiento) == 0:
+        return 0
+
+    indice_fila = fila - 1
+    indice_asiento = asiento - 1
+
+    estado = sala[indice_fila][indice_asiento]
+    precio_original = obtener_precio(fila)
+
+    if estado == 1:
+        sala[indice_fila][indice_asiento] = 2
+        penalidad = precio_original * 0.20
+        return penalidad
+
+    elif estado == 2:
+        sala[indice_fila][indice_asiento] = 0
+        return -1
+
+    return 0
+
+
+def ejecutar_programa():
+    """
+    Controla el menú, las ventas, las devoluciones
+    y el resumen financiero del día.
+    """
+    sala_cine = inicializar_sala()
+
+    ingreso_neto = 0
+    total_penalidades = 0
+
+    opcion = 0
+
+    while opcion != 4:
+
+        print("\n================================")
+        print("          MENÚ: CINE FULL")
+        print("================================")
+        print("1. Venta de Asiento")
+        print("2. Recolección/Devolución de Asiento")
+        print("3. Mostrar Estado de la Sala")
+        print("4. Salir")
+        print("================================")
+
+        try:
+            opcion = int(input("¿Cuál es su opción? "))
+
+        except ValueError:
+            print("Error: debe ingresar una opción numérica.")
+            continue
+
+        if opcion == 1:
+
+            print("\n--- VENTA DE ENTRADAS ---")
+
+            try:
+                fila = int(input("Ingrese la fila (1-5): "))
+                asiento = int(input("Ingrese el asiento (1-10): "))
+
+            except ValueError:
+                print("Error: la fila y el asiento deben ser números.")
+                continue
+
+            precio = vender_asiento(sala_cine, fila, asiento)
+
+            if precio > 0:
+                ingreso_neto += precio
+
+                print(f"Venta exitosa: Fila {fila}, Asiento {asiento}.")
+                print(f"Precio de la entrada: ${precio:,}")
+
+            else:
+                print("Error: asiento inválido u ocupado.")
+
+        elif opcion == 2:
+
+            print("\n--- RECOLECCIÓN / DEVOLUCIÓN ---")
+
+            try:
+                fila = int(input("Ingrese la fila (1-5): "))
+                asiento = int(input("Ingrese el asiento (1-10): "))
+
+            except ValueError:
+                print("Error: la fila y el asiento deben ser números.")
+                continue
+
+            resultado = devolver_asiento(sala_cine, fila, asiento)
+
+            if resultado > 0:
+
+                total_penalidades += resultado
+
+                print("Devolución solicitada correctamente.")
+                print(f"Penalidad aplicada: ${resultado:,.0f}")
+                print("El asiento queda reservado hasta completar la devolución.")
+
+            elif resultado == -1:
+
+                precio_original = obtener_precio(fila)
+                valor_devuelto = precio_original * 0.80
+
+                ingreso_neto -= valor_devuelto
+
+                print("Devolución completada correctamente.")
+                print(f"Dinero devuelto: ${valor_devuelto:,.0f}")
+                print("El asiento vuelve a estar disponible.")
+
+            else:
+                print("Error: el asiento no se puede procesar.")
+
+        elif opcion == 3:
+
+            mostrar_sala(sala_cine)
+
+        elif opcion == 4:
+
+            print("\n========== RESUMEN DEL DÍA ==========")
+            print(f"Ingreso Total Neto: ${ingreso_neto:,.0f}")
+            print(f"Total de Penalidades: ${total_penalidades:,.0f}")
+            print("¡Gracias por utilizar Cine Full!")
+
+        else:
+
+            print("Opción no reconocida. Intente nuevamente.")
+
+
+# Ejecución del programa principal
+if __name__ == "__main__":
+    ejecutar_programa()
